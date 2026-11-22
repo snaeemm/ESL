@@ -6,6 +6,26 @@ By Shahzeb Naeem ([LinkedIn](https://www.linkedin.com/in/snaeemm/)) - related re
 
 ## Demo videos
 
+### Photoreal presenter (latest)
+
+The same lesson performed by a photoreal presenter generated from a single photo, in two approaches. Best of each:
+
+**Approach A - keypoint avatar restyled by Seedance 2.0 mini (commercial, paid API).** Avatar (left), Seedance (right). Sharpest picture and smoothest motion, but it copies anything the avatar gets wrong. Source: [`demo/approach_A_keypoints/01_avatar_vs_seedance.mp4`](demo/approach_A_keypoints/01_avatar_vs_seedance.mp4)
+
+https://github.com/user-attachments/assets/d43ba3eb-2fd2-47c3-8763-d5ba914f1ea6
+
+**Approach B - SCAIL-2 driven directly by the real ZHO / ESL Zayed signer (open source, MIT licence, free, runs locally).** Real signer (left), SCAIL-2 (right), synced sign by sign. The most faithful to the real signs: handshape and palm orientation matched on every sign checked. No avatar is involved, so the comparison is against the signer it copies. Full lesson on its own: [`demo/approach_B_real_video/01_scail2_full_lesson.mp4`](demo/approach_B_real_video/01_scail2_full_lesson.mp4)
+
+https://github.com/user-attachments/assets/c9cb28df-b9fd-48df-b5c4-f98611deddc4
+
+**How approach B got there.** Five SCAIL-2 full-lesson renders next to the real signer, from the first attempt to the final one (bottom right): 8-step render, a hand-fix LoRA, smoothed transitions, then a clean background with hard cuts between signs. The renders differ in length, so they drift apart over time; compare them by the sign caption.
+
+https://github.com/user-attachments/assets/d67ae1b4-b827-4c4c-8a5e-93d5d379bebb
+
+All comparison videos, the model comparison and the scripts: [`docs/PHOTOREAL_PRESENTER.md`](docs/PHOTOREAL_PRESENTER.md) and section 21 below.
+
+### Original prototype (signing avatar)
+
 **Website walkthrough demo:**
 
 https://github.com/user-attachments/assets/f26a133b-dfbb-4631-a4e3-a58ad53bb2d0
@@ -263,3 +283,20 @@ python -m pytest tests/ -q        # or: python -m tests.test_<name> per-file
 | `test_avatar_scale_resolution_invariance.py` | 4 | Avatar scale/anchor computed per-segment from that segment's own native resolution, not pooled across mixed-resolution segments |
 
 **Benchmarks** (separate from regression tests, preserved as evidence, not re-run automatically): `benchmarks/llm_grounding/` (model selection, §3), `benchmarks/alyah/` (secondary Emirati-dialect eval, §3), `scripts/vocab_embedding_benchmark.py` (embedding retrieval, §19).
+
+## 21. Photoreal presenter (follow-up)
+
+The procedural avatar (section 9) remains the prototype's renderer. [`docs/PHOTOREAL_PRESENTER.md`](docs/PHOTOREAL_PRESENTER.md) documents a follow-up that replaces only the final rendering step with a photoreal presenter; source understanding, sign planning and ZHO / ESL Zayed clip resolution are unchanged.
+
+| | Approach A: keypoints | Approach B: real signer video |
+|---|---|---|
+| Motion source | MediaPipe keypoints -> 2D avatar video | The real signer's video itself, plus a person mask |
+| Renderer | Video model restyles the avatar (Seedance 2.0 mini; LTX-2.3 IC-LoRA) | SCAIL-2 (14B, open, MIT) with one photo of the presenter |
+| Strength | Best picture quality and smoothness (Seedance) | Most faithful handshape and palm orientation |
+| Weakness | Copies avatar errors; 2D skeleton can invert palms | Soft fingers at times; pop at each per-sign cut |
+
+- **Selected:** approach B, because sign accuracy comes first. The comparison is a visual judgement against the real signer, not a benchmark.
+- **Local only:** approach B ran on a single AMD Ryzen AI Max workstation (ROCm, 64 GB shared memory); see [`docs/PHOTOREAL_SCAIL2_PATCHES.md`](docs/PHOTOREAL_SCAIL2_PATCHES.md).
+- **Scripts:** [`scripts/photoreal/`](scripts/photoreal/).
+- **Status:** the per-sign lesson (24 signs, 61 s) is complete; a one-take render of the whole lesson, which removes the pop at each cut, is in progress.
+
